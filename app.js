@@ -1,6 +1,9 @@
 require("dotenv").config();
 const express = require('express');
 const app = express();
+const cors = require('cors');
+
+app.use(cors('*'));
 app.use(express.json()); // Parse JSON bodies
 
 let todos = [
@@ -36,17 +39,11 @@ app.get('/todos/:id' , (req , res) => {
 
 // POST New – Create
 app.post('/todos', (req, res) => {
-  const body = req.body;
-  if (!body.hasOwnProperty('task') && !body.hasOwnProperty('completed')) {
-    return res.status(400).json({message : "Task and Status not specified"});
-  }
-  if (!body.hasOwnProperty('task')) {
+  const {task} = req.body; //Destructuring task-property
+  if (!task) {
     return res.status(400).json({message : "Task not specified"});
   }
-  if (!body.hasOwnProperty('completed')) {
-    return res.status(400).json({message : "Todo status not specified"});
-  }
-  const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
+  const newTodo = { id: todos.length + 1, task, completed: false }; // Auto-ID
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
 });
@@ -69,14 +66,10 @@ app.delete('/todos/:id', (req, res) => {
   res.status(204).send(); // Silent success
 });
 
-
-
-
-
 app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT  || 3000;
 
-app.listen(PORT, () => console.log(`Server on port ${PORT}`));
+app.listen(PORT, () => console.log(`Server running on https://localhost:${PORT}`));
